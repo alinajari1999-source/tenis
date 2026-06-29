@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎾 تنیس اسکور</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#C9F500">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تنیس اسکور">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07090F;--s1:#0E1523;--s2:#162032;--s3:#1C2A40;
+  --acc:#C9F500;--acc2:rgba(201,245,0,.12);
+  --text:#EFF3F8;--muted:#7B92B2;--dim:#3D5270;--border:#1C2A40;
+  --green:#22C55E;--red:#EF4444;--blue:#3B82F6;--orange:#F59E0B;
+}
+body{font-family:'Vazirmatn',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;}
+#app{width:100%;max-width:460px;padding:0 16px 100px;position:relative;}
+
+.hdr{padding:18px 0 14px;display:flex;align-items:center;justify-content:space-between;}
+.logo-wrap{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:40px;height:40px;background:var(--acc);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.logo-text{font-size:22px;font-weight:900;letter-spacing:-0.5px;}
+.logo-text em{color:var(--acc);font-style:normal;}
+.phase-lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;background:var(--s2);padding:4px 12px;border-radius:20px;}
+
+.prog{display:flex;gap:4px;margin-bottom:18px;}
+.ps{flex:1;height:3px;border-radius:2px;background:var(--s3);transition:background .4s;}
+.ps.done{background:var(--acc);}
+.ps.cur{background:var(--acc);opacity:.5;}
+
+.card{background:var(--s1);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:14px;}
+.card-hd{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:16px;}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 20px;border-radius:14px;border:none;cursor:pointer;font-family:'Vazirmatn',sans-serif;font-size:15px;font-weight:700;transition:all .18s;}
+.btn-acc{background:var(--acc);color:#000;}
+.btn-acc:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-acc:active{transform:translateY(0);}
+.btn-sec{background:var(--s2);color:var(--text);border:1.5px solid var(--border);}
+.btn-sec:hover{border-color:var(--acc);color:var(--acc);}
+.btn-sm{width:auto;padding:9px 16px;font-size:13px;border-radius:10px;}
+.mt8{margin-top:8px;}
+
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.cc{background:var(--s2);border:2px solid var(--border);border-radius:16px;padding:20px 14px;text-align:center;cursor:pointer;transition:all .2s;}
+.cc:hover,.cc.sel{border-color:var(--acc);background:var(--acc2);}
+.cc-icon{font-size:32px;margin-bottom:10px;}
+.cc-lbl{font-size:15px;font-weight:700;}
+.cc-desc{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+.fc{background:var(--s2);border:2px solid var(--border);border-radius:16px;padding:15px 18px;margin-bottom:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px;}
+.fc:hover,.fc.sel{border-color:var(--acc);background:var(--acc2);}
+.fc-icon{font-size:26px;min-width:34px;text-align:center;}
+.fc-info{flex:1;}
+.fc-name{font-size:15px;font-weight:700;margin-bottom:3px;}
+.fc-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+.fc-chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);transition:all .2s;flex-shrink:0;}
+.fc.sel .fc-chk{background:var(--acc);border-color:var(--acc);}
+
+/* Config chips */
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{background:var(--s2);border:2px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:700;transition:all .2s;}
+.chip:hover,.chip.sel{border-color:var(--acc);background:var(--acc2);color:var(--acc);}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:12px;padding:14px 16px;}
+.toggle-lbl{font-size:14px;font-weight:700;}
+.toggle-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.toggle{width:48px;height:26px;border-radius:13px;background:var(--s3);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;}
+.toggle.on{background:var(--acc);}
+.toggle.on::after{transform:translateX(-22px);}
+
+.ig{margin-bottom:12px;}
+.ig label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+.ig input{width:100%;background:var(--s2);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:14px;transition:border-color .2s;text-align:right;direction:rtl;}
+.ig input:focus{outline:none;border-color:var(--acc);}
+.ig input::placeholder{color:var(--dim);}
+
+.stepper{display:flex;align-items:center;justify-content:center;gap:20px;background:var(--s2);border-radius:14px;padding:16px;}
+.st-val{font-size:32px;font-weight:900;min-width:48px;text-align:center;}
+.st-btn{width:40px;height:40px;border-radius:50%;border:2px solid var(--acc);background:transparent;color:var(--acc);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:'Vazirmatn',sans-serif;}
+.st-btn:hover{background:var(--acc);color:#000;}
+.st-btn:disabled{border-color:var(--dim);color:var(--dim);cursor:default;}
+.st-btn:disabled:hover{background:transparent;}
+
+.pb{background:var(--s2);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--border);}
+.pb-hd{font-size:12px;font-weight:700;color:var(--acc);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.pb-num{width:22px;height:22px;background:var(--acc);color:#000;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:900;}
+
+/* Match list — clickable cards */
+.ml-section-ttl{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;margin:14px 0 8px;}
+.ml-item{display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:14px;padding:13px 14px;margin-bottom:8px;border:1.5px solid var(--border);transition:all .2s;}
+.ml-item.playable{cursor:pointer;}
+.ml-item.playable:hover{border-color:var(--acc);background:var(--acc2);}
+.ml-item.done-m{opacity:.5;}
+.ml-num{font-size:11px;color:var(--muted);min-width:26px;font-weight:700;}
+.ml-mid{flex:1;}
+.ml-p{font-size:13px;font-weight:700;}
+.ml-vs{font-size:10px;color:var(--muted);margin:2px 0;}
+.ml-sc{font-size:11px;color:var(--muted);margin-top:2px;}
+.ml-st{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:700;white-space:nowrap;}
+.st-p{background:var(--s3);color:var(--muted);}
+.st-d{background:rgba(34,197,94,.12);color:var(--green);}
+.st-b{background:rgba(59,130,246,.1);color:var(--blue);}
+.play-btn{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#000;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.play-btn:hover{filter:brightness(1.1);transform:scale(1.08);}
+.round-divider{font-size:11px;font-weight:700;color:var(--blue);background:rgba(59,130,246,.08);border-radius:8px;padding:4px 10px;margin:6px 0 4px;display:inline-block;}
+
+.sb{background:linear-gradient(135deg,#0A0F1E,#060B16);border-radius:20px;padding:22px 16px;margin-bottom:14px;border:1px solid var(--s3);position:relative;overflow:hidden;}
+.sb::after{content:'🎾';position:absolute;top:-10px;left:-10px;font-size:80px;opacity:.04;}
+.sb-info{text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:14px;font-weight:700;}
+.sb-row{display:grid;grid-template-columns:1fr 44px 44px 60px;align-items:center;gap:8px;background:var(--s1);border-radius:12px;padding:12px 14px;margin-bottom:9px;border:1.5px solid transparent;transition:border-color .2s;}
+.sb-row.lead{border-color:var(--acc);}
+.sb-name{font-size:14px;font-weight:700;}
+.sb-sets{font-size:26px;font-weight:900;color:var(--acc);text-align:center;}
+.sb-games{font-size:20px;font-weight:800;text-align:center;}
+.sb-hist{font-size:10px;color:var(--muted);text-align:left;line-height:1.7;}
+
+.gc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.gc-card{background:var(--s1);border-radius:14px;padding:16px 10px;text-align:center;border:1px solid var(--border);}
+.gc-name{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;}
+.gc-count{font-size:40px;font-weight:900;margin:6px 0;}
+.gc-btns{display:flex;gap:8px;justify-content:center;align-items:center;}
+.gc-plus{width:50px;height:50px;border-radius:50%;background:var(--acc);color:#000;font-size:30px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.gc-plus:hover{filter:brightness(1.1);transform:scale(1.08);}
+.gc-plus:active{transform:scale(.95);}
+.gc-plus:disabled{background:var(--dim);cursor:default;transform:none;}
+.gc-minus{width:36px;height:36px;border-radius:50%;background:var(--s2);color:var(--muted);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .15s;}
+.gc-minus:hover{border-color:var(--red);color:var(--red);}
+.gc-minus:disabled{opacity:.35;cursor:default;}
+
+.si-row{display:flex;gap:5px;justify-content:center;}
+.si{width:9px;height:9px;border-radius:50%;background:var(--s3);border:1px solid var(--border);transition:all .3s;}
+.si.won{background:var(--acc);border-color:var(--acc);}
+.si.lost{background:var(--red);border-color:var(--red);}
+
+.sh{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;}
+.sh-b{background:var(--s2);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;border:1px solid var(--border);}
+.sh-b.pw{border-color:var(--green);color:var(--green);}
+.sh-b.lw{border-color:var(--red);color:var(--red);}
+
+.wb{background:linear-gradient(135deg,rgba(201,245,0,.12),rgba(201,245,0,.04));border:2px solid var(--acc);border-radius:20px;padding:26px 20px;text-align:center;margin-bottom:14px;}
+.wb-icon{font-size:52px;margin-bottom:10px;}
+.wb-name{font-size:26px;font-weight:900;color:var(--acc);margin-bottom:4px;}
+.wb-sub{font-size:13px;color:var(--muted);}
+.wb-score{font-size:14px;font-weight:700;margin-top:10px;color:var(--text);}
+
+.st-tbl{width:100%;border-collapse:collapse;}
+.st-tbl th{font-size:11px;color:var(--muted);font-weight:700;text-align:center;padding:8px 5px;border-bottom:1px solid var(--border);}
+.st-tbl th:first-child{text-align:right;}
+.st-tbl td{padding:10px 5px;text-align:center;font-size:13px;border-bottom:1px solid rgba(28,42,64,.5);}
+.st-tbl td:first-child{text-align:right;font-weight:700;}
+.st-tbl .pts{font-weight:900;color:var(--acc);font-size:15px;}
+.st-tbl tr.r1 td,.st-tbl tr.r1 .pts{color:#FFD700;}
+.st-tbl tr.r2 td,.st-tbl tr.r2 .pts{color:#C0C0C0;}
+.st-tbl tr.r3 td,.st-tbl tr.r3 .pts{color:#CD7F32;}
+
+.br-rnd{margin-bottom:20px;}
+.br-ttl{font-size:12px;font-weight:800;color:var(--acc);letter-spacing:1px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--acc2);}
+.br-m{background:var(--s2);border-radius:12px;overflow:hidden;margin-bottom:8px;border:1px solid var(--border);}
+.br-p{padding:10px 14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;}
+.br-p:not(:last-child){border-bottom:1px solid var(--border);}
+.br-p.win{background:rgba(201,245,0,.08);color:var(--acc);font-weight:800;}
+.br-sc{font-weight:900;font-size:15px;}
+
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s1);border:1.5px solid var(--acc);border-radius:14px;padding:12px 24px;font-size:14px;font-weight:700;color:var(--text);z-index:1000;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;max-width:90vw;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;padding:6px 0;margin-bottom:6px;background:none;border:none;font-family:'Vazirmatn',sans-serif;}
+.back-btn:hover{color:var(--text);}
+.sec-ttl{font-size:22px;font-weight:900;margin-bottom:4px;line-height:1.3;}
+.sec-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+.divl{height:1px;background:var(--border);margin:14px 0;}
+.g-hd{font-size:13px;font-weight:800;color:var(--acc);letter-spacing:1px;margin-bottom:10px;}
+.badge-g{display:inline-block;font-size:10px;font-weight:700;color:var(--acc);background:var(--acc2);padding:1px 6px;border-radius:4px;margin-left:4px;}
+.badge-leg{display:inline-block;font-size:10px;font-weight:700;color:var(--orange);background:rgba(245,158,11,.1);padding:1px 6px;border-radius:4px;margin-left:4px;}
+.hint{text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.screen{animation:fadeUp .28s ease;}
+@keyframes bigPop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.big-pop{animation:bigPop .5s ease;}
+
+@media(max-width:360px){
+  .sb-row{grid-template-columns:1fr 40px 40px}
+  .sb-hist{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="logo-wrap">
+      <div class="logo-icon">🎾</div>
+      <div class="logo-text"><em>تنیس</em> اسکور</div>
+    </div>
+    <div class="phase-lbl" id="plbl">خوش آمدید</div>
+  </div>
+  <div class="prog" id="prog">
+    <div class="ps"></div><div class="ps"></div><div class="ps"></div>
+    <div class="ps"></div><div class="ps"></div>
+  </div>
+  <div id="screen"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ================================================================
+//  TENNIS SCORE APP
+// ================================================================
+
+const S = {
+  phase:'welcome', matchType:null, playerCount:4,
+  participants:[], format:null, numGroups:2,
+  setsToWin:1,      // 1=یک ست, 2=بهترین از ۳, 3=بهترین از ۵
+  homeAway:false,   // رفت و برگشت
+  completedMatches:[], stageMatches:[], knockoutHistory:[],
+  knockoutRound:0, groups:[], groupStage:'group',
+  leagueTable:{}, groupTables:[], champion:null,
+};
+let MS = null;
+const _cache = {};
+
+const $ = id=>document.getElementById(id);
+const sc = ()=>$('screen');
+const uid = ()=>'_'+Math.random().toString(36).substr(2,8);
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function getName(id){const p=S.participants.find(x=>x.id===id);return p?p.displayName:'؟';}
+
+let _toastT;
+function toast(msg,ms=2800){clearTimeout(_toastT);const t=$('toast');t.textContent=msg;t.classList.add('show');_toastT=setTimeout(()=>t.classList.remove('show'),ms);}
+
+function updateProg(){
+  const step={'welcome':1,'players':2,'format':3,'schedule':4,'match':5,'matchEnd':5,'groupResults':5,'results':5,'champion':5}[S.phase]||1;
+  const lbls={'welcome':'شروع','players':'بازیکنان','format':'فرمت','schedule':'برنامه','match':'بازی','matchEnd':'نتیجه','groupResults':'گروه‌ها','results':'نتایج','champion':'قهرمان'};
+  $('plbl').textContent=lbls[S.phase]||'';
+  document.querySelectorAll('.ps').forEach((el,i)=>{el.className='ps';if(i<step-1)el.classList.add('done');else if(i===step-1)el.classList.add('cur');});
+}
+
+// ── Match Factory ─────────────────────────────────────────────────
+function mkMatch(p1,p2,group=null,round=null,leg=1){
+  return{id:uid(),p1,p2,group,round,leg,status:'pending',winner:null,loser:null,sets:[]};
+}
+
+// ── CIRCLE-METHOD ROUND-ROBIN (balanced rest) ─────────────────────
+function genRR(ids, grp=null){
+  const players = ids.length%2===0 ? [...ids] : [...ids, null]; // null = bye slot
+  const n = players.length;
+  const fixed = players[0];
+  const rotating = players.slice(1);
+  const rounds = [];
+
+  for(let r=0;r<n-1;r++){
+    const circle=[fixed,...rotating];
+    const round=[];
+    for(let i=0;i<n/2;i++){
+      const p1=circle[i], p2=circle[n-1-i];
+      if(p1!==null && p2!==null) round.push(mkMatch(p1,p2,grp,null,1));
+    }
+    rounds.push(shuffle(round)); // shuffle within each round for variety
+    rotating.unshift(rotating.pop()); // rotate right
+  }
+
+  let flat = rounds.flat();
+
+  // Home/Away: add return legs (only for league, not groups)
+  if(S.homeAway && grp===null){
+    const returnLegs = flat.map(m => mkMatch(m.p2,m.p1,grp,null,2));
+    flat = [...flat, ...returnLegs];
+  }
+
+  return restSort(flat);
+}
+
+// Greedy sort: no player appears in two consecutive matches
+function restSort(matches){
+  const result=[];
+  const rem=[...matches];
+  while(rem.length>0){
+    const last=result[result.length-1];
+    const busy=last?new Set([last.p1,last.p2].filter(Boolean)):new Set();
+    let idx=rem.findIndex(m=>!busy.has(m.p1)&&(!m.p2||!busy.has(m.p2)));
+    if(idx<0)idx=0;
+    result.push(rem.splice(idx,1)[0]);
+  }
+  return result;
+}
+
+function genKO(ids){
+  const a=shuffle([...ids]),m=[];
+  for(let i=0;i<a.length-1;i+=2)m.push(mkMatch(a[i],a[i+1],null,S.knockoutRound));
+  if(a.length%2===1){const b=mkMatch(a[a.length-1],null,null,S.knockoutRound);b.status='bye';b.winner=b.p1;m.push(b);}
+  return m;
+}
+
+// ── Tables ────────────────────────────────────────────────────────
+function initLeague(){S.leagueTable={};S.participants.forEach(p=>{S.leagueTable[p.id]={w:0,l:0,sw:0,sl:0,pts:0};});}
+function initGroupTbls(){S.groupTables=S.groups.map(g=>{const t={};g.ids.forEach(id=>{t[id]={w:0,l:0,sw:0,sl:0,pts:0};});return t;});}
+
+function updateLeague(match){
+  const{winner,loser,sets}=match;if(!winner)return;
+  const w=S.leagueTable[winner],l=S.leagueTable[loser];if(!w||!l)return;
+  w.w++;w.pts+=3;l.l++;
+  sets.forEach(s=>{
+    if(match.p1===winner){w.sw+=s.p1;w.sl+=s.p2;l.sw+=s.p2;l.sl+=s.p1;}
+    else{w.sw+=s.p2;w.sl+=s.p1;l.sw+=s.p1;l.sl+=s.p2;}
+  });
+}
+function updateGroup(match){
+  const gi=match.group;if(gi==null)return;
+  const tbl=S.groupTables[gi];if(!tbl)return;
+  const{winner,loser,sets}=match;if(!winner)return;
+  tbl[winner].w++;tbl[winner].pts+=3;tbl[loser].l++;
+  sets.forEach(s=>{
+    if(match.p1===winner){tbl[winner].sw+=s.p1;tbl[winner].sl+=s.p2;tbl[loser].sw+=s.p2;tbl[loser].sl+=s.p1;}
+    else{tbl[winner].sw+=s.p2;tbl[winner].sl+=s.p1;tbl[loser].sw+=s.p1;tbl[loser].sl+=s.p2;}
+  });
+}
+function getGrpQualifiers(n=2){
+  const q=[];
+  S.groups.forEach((g,gi)=>{
+    const tbl=S.groupTables[gi];
+    const sorted=[...g.ids].sort((a,b)=>{
+      const ta=tbl[a],tb=tbl[b];
+      if(tb.pts!==ta.pts)return tb.pts-ta.pts;
+      return(tb.sw-tb.sl)-(ta.sw-ta.sl);
+    });
+    for(let i=0;i<Math.min(n,sorted.length);i++)q.push(sorted[i]);
+  });
+  return q;
+}
+function leagueSorted(){
+  return[...S.participants].sort((a,b)=>{
+    const ta=S.leagueTable[a.id],tb=S.leagueTable[b.id];if(!ta||!tb)return 0;
+    if(tb.pts!==ta.pts)return tb.pts-ta.pts;
+    return(tb.sw-tb.sl)-(ta.sw-ta.sl);
+  });
+}
+function grpSorted(gi){
+  const tbl=S.groupTables[gi];
+  return[...S.groups[gi].ids].sort((a,b)=>{
+    const ta=tbl[a],tb=tbl[b];
+    if(tb.pts!==ta.pts)return tb.pts-ta.pts;
+    return(tb.sw-tb.sl)-(ta.sw-ta.sl);
+  });
+}
+
+// ── Scoring ───────────────────────────────────────────────────────
+function initMS(match){
+  MS={matchId:match.id,p1:match.p1,p2:match.p2,
+      sets:[],curSet:{p1:0,p2:0},setsWon:{p1:0,p2:0},winner:null};
+}
+function setWinner(g1,g2){
+  if(g1>=6&&g1-g2>=2)return'p1';
+  if(g2>=6&&g2-g1>=2)return'p2';
+  if(g1===7&&g2===6)return'p1';
+  if(g2===7&&g1===6)return'p2';
+  return null;
+}
+function addGame(who){
+  if(!MS||MS.winner)return;
+  if(MS.curSet[who]>=7)return;
+  MS.curSet[who]++;
+  const sw=setWinner(MS.curSet.p1,MS.curSet.p2);
+  if(sw){
+    MS.sets.push({p1:MS.curSet.p1,p2:MS.curSet.p2,winner:sw});
+    MS.setsWon[sw]++;
+    MS.curSet={p1:0,p2:0};
+    if(MS.setsWon.p1>=S.setsToWin)MS.winner='p1';
+    else if(MS.setsWon.p2>=S.setsToWin)MS.winner='p2';
+    if(MS.winner)toast('🏆 بازی تمام شد!');
+    else toast(`✓ ست ${MS.sets.length} ثبت شد`);
+  }
+  renderMatch();
+}
+function removeGame(who){
+  if(!MS||MS.winner)return;
+  if(MS.curSet[who]>0){MS.curSet[who]--;renderMatch();}
+}
+function confirmMatch(){
+  if(!MS||!MS.winner)return;
+  const match=S.stageMatches.find(m=>m.id===MS.matchId);
+  if(!match)return;
+  const winId=MS.winner==='p1'?MS.p1:MS.p2;
+  const loseId=MS.winner==='p1'?MS.p2:MS.p1;
+  match.status='done';match.winner=winId;match.loser=loseId;match.sets=[...MS.sets];
+  S.completedMatches.push(match);
+  if(S.format==='league')updateLeague(match);
+  if((S.format==='groups'||S.format==='gknockout')&&S.groupStage==='group')updateGroup(match);
+  S.phase='matchEnd';render();
+}
+
+// ── Stage Flow ────────────────────────────────────────────────────
+function playMatch(matchId){
+  const match=S.stageMatches.find(m=>m.id===matchId);
+  if(!match||match.status!=='pending')return;
+  initMS(match);S.phase='match';render();
+}
+function onStageComplete(){
+  if(S.format==='league'){S.phase='results';render();return;}
+  if(S.format==='groups'){S.phase='results';render();return;}
+  const winners=S.stageMatches.filter(m=>m.status==='done'||m.status==='bye').map(m=>m.winner).filter(Boolean);
+  if(winners.length===1){
+    S.knockoutHistory.push([...S.stageMatches]);
+    S.champion=winners[0];S.phase='champion';render();return;
+  }
+  if(S.format==='gknockout'&&S.groupStage==='group'){
+    S.phase='groupResults';render();return;
+  }
+  S.knockoutRound++;
+  S.knockoutHistory.push([...S.stageMatches]);
+  S.stageMatches=genKO(winners);
+  S.phase='schedule';
+  toast('🎾 دور بعدی شروع شد!');render();
+}
+function nextOrDone(){
+  const pending=S.stageMatches.filter(m=>m.status==='pending');
+  if(!pending.length){onStageComplete();return;}
+  initMS(pending[0]);S.phase='match';render();
+}
+
+// ── Starters ──────────────────────────────────────────────────────
+function startLeague(){initLeague();S.stageMatches=genRR(S.participants.map(p=>p.id));S.phase='schedule';render();}
+function startKO(){S.knockoutRound=0;S.knockoutHistory=[];S.stageMatches=genKO(S.participants.map(p=>p.id));S.phase='schedule';render();}
+function startGroups(withKO){
+  S.format=withKO?'gknockout':'groups';S.groupStage='group';
+  const shuffled=shuffle(S.participants.map(p=>p.id));
+  S.groups=[];
+  for(let i=0;i<S.numGroups;i++)S.groups.push({name:String.fromCharCode(65+i),ids:[]});
+  shuffled.forEach((id,idx)=>S.groups[idx%S.numGroups].ids.push(id));
+  initGroupTbls();
+  let all=[];S.groups.forEach((g,gi)=>{all=all.concat(genRR(g.ids,gi));});
+  S.stageMatches=restSort(all);S.phase='schedule';render();
+}
+function startKOStage(){
+  S.groupStage='knockout';S.knockoutRound=0;S.knockoutHistory=[];
+  S.stageMatches=genKO(getGrpQualifiers(2));S.phase='schedule';toast('⚡ مرحله حذفی شروع شد!');render();
+}
+
+// ── Main Render ───────────────────────────────────────────────────
+function render(){
+  updateProg();
+  ({welcome:renderWelcome,players:renderPlayers,format:renderFormat,
+    schedule:renderSchedule,match:renderMatch,matchEnd:renderMatchEnd,
+    groupResults:renderGroupResults,results:renderResults,champion:renderChampion}[S.phase]||renderWelcome)();
+}
+
+// ── WELCOME ───────────────────────────────────────────────────────
+function renderWelcome(){
+  sc().innerHTML=`<div class="screen">
+  <div style="text-align:center;padding:24px 0 22px;">
+    <div style="font-size:72px;margin-bottom:14px;">🎾</div>
+    <div style="font-size:28px;font-weight:900;margin-bottom:6px;">تنیس اسکور</div>
+    <div style="font-size:13px;color:var(--muted);">مسابقات تنیس خود را مدیریت کنید</div>
+  </div>
+  <div class="card">
+    <div class="card-hd">نوع بازی</div>
+    <div class="cg2">
+      <div class="cc ${S.matchType==='singles'?'sel':''}" onclick="S.matchType='singles';renderWelcome()">
+        <div class="cc-icon">🧑</div>
+        <div class="cc-lbl">تکی</div>
+        <div class="cc-desc">بازی انفرادی</div>
+      </div>
+      <div class="cc ${S.matchType==='doubles'?'sel':''}" onclick="S.matchType='doubles';renderWelcome()">
+        <div class="cc-icon">👥</div>
+        <div class="cc-lbl">دوتایی</div>
+        <div class="cc-desc">بازی دابلز</div>
+      </div>
+    </div>
+  </div>
+  ${S.matchType?`
+  <div class="card">
+    <div class="card-hd">${S.matchType==='singles'?'تعداد بازیکنان':'تعداد تیم‌ها'}</div>
+    <div class="stepper">
+      <button class="st-btn" onclick="if(S.playerCount>2){S.playerCount--;renderWelcome()}" ${S.playerCount<=2?'disabled':''}>−</button>
+      <div class="st-val">${S.playerCount}</div>
+      <button class="st-btn" onclick="if(S.playerCount<${S.matchType==='singles'?16:8}){S.playerCount++;renderWelcome()}" ${S.playerCount>=(S.matchType==='singles'?16:8)?'disabled':''}>+</button>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">
+      ${S.matchType==='singles'?`${S.playerCount} بازیکن`:`${S.playerCount} تیم (${S.playerCount*2} بازیکن)`}
+    </div>
+  </div>
+  <button class="btn btn-acc" onclick="goPlayers()">ادامه ←</button>`:''}
+  </div>`;
+}
+function goPlayers(){if(!S.matchType)return;S.participants=[];S.phase='players';render();}
+
+// ── PLAYERS ───────────────────────────────────────────────────────
+function renderPlayers(){
+  let h=`<div class="screen">
+  <button class="back-btn" onclick="S.phase='welcome';render()">→ بازگشت</button>
+  <div class="sec-ttl">${S.matchType==='singles'?'نام بازیکنان':'اطلاعات تیم‌ها'}</div>
+  <div class="sec-sub">${S.matchType==='singles'?'نام هر بازیکن را وارد کنید':'نام هر تیم و بازیکنانش را بنویسید'}</div>`;
+  for(let i=0;i<S.playerCount;i++){
+    if(S.matchType==='singles'){
+      h+=`<div class="pb"><div class="pb-hd"><span class="pb-num">${i+1}</span>بازیکن ${i+1}</div>
+        <div class="ig"><label>نام</label><input type="text" id="p${i}n" placeholder="مثلاً: علی" value="${_cache['p'+i+'n']||''}"></div>
+      </div>`;
+    }else{
+      h+=`<div class="pb"><div class="pb-hd"><span class="pb-num">${i+1}</span>تیم ${i+1}</div>
+        <div class="ig"><label>نام تیم (اختیاری)</label><input type="text" id="t${i}n" placeholder="مثلاً: تیم آتش" value="${_cache['t'+i+'n']||''}"></div>
+        <div class="ig"><label>بازیکن اول</label><input type="text" id="t${i}p1" placeholder="نام بازیکن اول" value="${_cache['t'+i+'p1']||''}"></div>
+        <div class="ig"><label>بازیکن دوم</label><input type="text" id="t${i}p2" placeholder="نام بازیکن دوم" value="${_cache['t'+i+'p2']||''}"></div>
+      </div>`;
+    }
+  }
+  h+=`<button class="btn btn-acc" onclick="submitPlayers()">ادامه ←</button></div>`;
+  sc().innerHTML=h;
+}
+function submitPlayers(){
+  const ps=[];
+  for(let i=0;i<S.playerCount;i++){
+    if(S.matchType==='singles'){
+      const v=$('p'+i+'n')?.value.trim()||`بازیکن ${i+1}`;
+      _cache['p'+i+'n']=v;ps.push({id:uid(),displayName:v});
+    }else{
+      const tn=$('t'+i+'n')?.value.trim();
+      const p1=$('t'+i+'p1')?.value.trim()||`بازیکن ${i*2+1}`;
+      const p2=$('t'+i+'p2')?.value.trim()||`بازیکن ${i*2+2}`;
+      _cache['t'+i+'n']=tn;_cache['t'+i+'p1']=p1;_cache['t'+i+'p2']=p2;
+      ps.push({id:uid(),displayName:tn||`${p1} / ${p2}`,player1:p1,player2:p2});
+    }
+  }
+  S.participants=ps;S.phase='format';render();
+}
+
+// ── FORMAT + CONFIG ────────────────────────────────────────────────
+function renderFormat(){
+  const n=S.playerCount;
+  const setsLabel={1:'یک ست',2:'بهترین از ۳',3:'بهترین از ۵'};
+  const showHA=S.format&&S.format!=='knockout';
+  sc().innerHTML=`<div class="screen">
+  <button class="back-btn" onclick="S.phase='players';render()">→ بازگشت</button>
+  <div class="sec-ttl">تنظیمات مسابقات</div>
+
+  <!-- FORMAT -->
+  <div class="card-hd" style="margin-bottom:10px;margin-top:4px;">فرمت مسابقات</div>
+  <div class="fc ${S.format==='league'?'sel':''}" onclick="S.format='league';renderFormat()">
+    <div class="fc-icon">🏅</div>
+    <div class="fc-info"><div class="fc-name">لیگ (دور و بر)</div>
+    <div class="fc-desc">همه با همه بازی می‌کنند — جدول امتیازی</div></div>
+    <div class="fc-chk"></div>
+  </div>
+  <div class="fc ${S.format==='knockout'?'sel':''}" onclick="S.format='knockout';S.homeAway=false;renderFormat()">
+    <div class="fc-icon">⚡</div>
+    <div class="fc-info"><div class="fc-name">حذفی</div>
+    <div class="fc-desc">بازنده حذف می‌شود، برنده پیش می‌رود</div></div>
+    <div class="fc-chk"></div>
+  </div>
+  <div class="fc ${S.format==='groups'?'sel':''}" onclick="S.format='groups';renderFormat()">
+    <div class="fc-icon">👥</div>
+    <div class="fc-info"><div class="fc-name">گروهی</div>
+    <div class="fc-desc">بازی داخل گروه‌ها — رده‌بندی گروهی</div></div>
+    <div class="fc-chk"></div>
+  </div>
+  <div class="fc ${S.format==='gknockout'?'sel':''}" onclick="S.format='gknockout';renderFormat()">
+    <div class="fc-icon">🌟</div>
+    <div class="fc-info"><div class="fc-name">گروهی + حذفی</div>
+    <div class="fc-desc">مرحله گروهی، سپس فاز حذفی</div></div>
+    <div class="fc-chk"></div>
+  </div>
+
+  ${S.format?`
+  <!-- SETS TO WIN -->
+  <div class="card">
+    <div class="card-hd">تعداد ست برای برد</div>
+    <div class="chip-row">
+      <div class="chip ${S.setsToWin===1?'sel':''}" onclick="S.setsToWin=1;renderFormat()">۱ ست</div>
+      <div class="chip ${S.setsToWin===2?'sel':''}" onclick="S.setsToWin=2;renderFormat()">بهترین از ۳</div>
+      <div class="chip ${S.setsToWin===3?'sel':''}" onclick="S.setsToWin=3;renderFormat()">بهترین از ۵</div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">
+      ${S.setsToWin===1?'برنده ست اول قهرمان بازی می‌شود':S.setsToWin===2?'اولین بازیکن با ۲ ست برنده می‌شود':'اولین بازیکن با ۳ ست برنده می‌شود'}
+    </div>
+  </div>
+
+  ${(S.format==='groups'||S.format==='gknockout')?`
+  <div class="card">
+    <div class="card-hd">تعداد گروه‌ها</div>
+    <div class="stepper">
+      <button class="st-btn" onclick="if(S.numGroups>2){S.numGroups--;renderFormat()}" ${S.numGroups<=2?'disabled':''}>−</button>
+      <div class="st-val">${S.numGroups}</div>
+      <button class="st-btn" onclick="if(S.numGroups<${Math.floor(n/2)}){S.numGroups++;renderFormat()}" ${S.numGroups>=Math.floor(n/2)?'disabled':''}>+</button>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px;">
+      تقریباً ${Math.ceil(n/S.numGroups)} نفر در هر گروه
+    </div>
+  </div>`:''}
+
+  ${showHA?`
+  <!-- HOME/AWAY -->
+  <div class="card" style="padding:16px 18px;">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-lbl">رفت و برگشت</div>
+        <div class="toggle-sub">هر دو بازیکن یک بار میزبان باشند</div>
+      </div>
+      <button class="toggle ${S.homeAway?'on':''}" onclick="S.homeAway=!S.homeAway;renderFormat()"></button>
+    </div>
+  </div>`:''}
+
+  <button class="btn btn-acc" style="margin-top:4px;" onclick="startTournament()">شروع مسابقات 🎾</button>
+  `:''}
+  </div>`;
+}
+
+function startTournament(){
+  if(!S.format)return;
+  S.completedMatches=[];S.knockoutHistory=[];S.knockoutRound=0;
+  if(S.format==='league')startLeague();
+  else if(S.format==='knockout')startKO();
+  else startGroups(S.format==='gknockout');
+}
+
+// ── SCHEDULE ──────────────────────────────────────────────────────
+function renderSchedule(){
+  const done=S.stageMatches.filter(m=>m.status==='done'||m.status==='bye').length;
+  const total=S.stageMatches.length;
+  const pending=S.stageMatches.filter(m=>m.status==='pending');
+  const real=S.stageMatches.filter(m=>m.p2!==null&&m.status!=='bye');
+
+  let ttl='';
+  if(S.format==='knockout'||S.groupStage==='knockout'){
+    const realPending=real.filter(m=>m.status!=='done').length+real.filter(m=>m.status==='done').length;
+    const activePairs=real.length;
+    if(activePairs===1)ttl='⚡ فینال';
+    else if(activePairs<=2)ttl='نیمه‌نهایی';
+    else if(activePairs<=4)ttl='ربع‌نهایی';
+    else{const rn=['اول','دوم','سوم','چهارم'];ttl=`دور ${rn[S.knockoutRound]||S.knockoutRound+1}`;}
+  }else if(S.format==='groups'||S.format==='gknockout')ttl='مرحله گروهی';
+  else ttl='لیگ';
+
+  // Build match list HTML — pending ones are clickable
+  const pendingMatches=S.stageMatches.filter(m=>m.status==='pending');
+  const doneMatches=S.stageMatches.filter(m=>m.status==='done'||m.status==='bye');
+
+  function matchHtml(m,idx,clickable){
+    const gLbl=m.group!=null?`<span class="badge-g">گروه ${S.groups[m.group]?.name||''}</span>`:'';
+    const legLbl=m.leg===2?`<span class="badge-leg">برگشت</span>`:m.leg===1&&S.homeAway&&m.group===null?`<span class="badge-leg" style="color:var(--blue);background:rgba(59,130,246,.1)">رفت</span>`:'';
+    let rightEl='';
+    if(m.status==='bye')rightEl=`<span class="ml-st st-b">بای</span>`;
+    else if(m.status==='done'){
+      const wn=getName(m.winner);
+      const scoreStr=m.sets.map(s=>`${s.p1}–${s.p2}`).join(' ');
+      rightEl=`<span class="ml-st st-d">✓ پایان</span>`;
+      return`<div class="ml-item done-m">
+        <div class="ml-num">#${idx}</div>
+        <div class="ml-mid">
+          <div class="ml-p">${gLbl}${legLbl}${getName(m.p1)}</div>
+          <div class="ml-vs">در برابر</div>
+          <div class="ml-p">${getName(m.p2||'')}</div>
+          <div class="ml-sc">برنده: ${wn} | ${scoreStr}</div>
+        </div>
+        ${rightEl}
+      </div>`;
+    }else{
+      rightEl=`<button class="play-btn" onclick="playMatch('${m.id}')">▶</button>`;
+    }
+    return`<div class="ml-item ${clickable?'playable':''}" onclick="${clickable?`playMatch('${m.id}')`:''}">
+      <div class="ml-num">#${idx}</div>
+      <div class="ml-mid">
+        <div class="ml-p">${gLbl}${legLbl}${getName(m.p1)}</div>
+        <div class="ml-vs">در برابر</div>
+        <div class="ml-p">${m.p2?getName(m.p2):'— بای —'}</div>
+      </div>
+      ${rightEl}
+    </div>`;
+  }
+
+  let matchListHtml='';
+  if(pendingMatches.length>0){
+    matchListHtml+=`<div class="ml-section-ttl">⏳ در انتظار بازی (${pendingMatches.length})</div>`;
+    pendingMatches.forEach((m,i)=>{matchListHtml+=matchHtml(m,i+1,true);});
+  }
+  if(doneMatches.length>0){
+    matchListHtml+=`<div class="ml-section-ttl" style="margin-top:16px;">✅ انجام شده (${doneMatches.length})</div>`;
+    doneMatches.forEach((m,i)=>{matchListHtml+=matchHtml(m,i+1,false);});
+  }
+
+  sc().innerHTML=`<div class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+    <div>
+      <div class="sec-ttl" style="margin-bottom:2px;">${ttl}</div>
+      <div style="font-size:13px;color:var(--muted);">${done} از ${total} بازی انجام شده</div>
+    </div>
+    <div style="text-align:center;background:var(--s2);border-radius:14px;padding:10px 18px;">
+      <div style="font-size:28px;font-weight:900;color:var(--acc);">${total-done}</div>
+      <div style="font-size:10px;color:var(--muted);">باقی‌مانده</div>
+    </div>
+  </div>
+  ${pending.length===0?`
+  <button class="btn btn-acc" style="margin-bottom:14px;" onclick="onStageComplete()">نتایج نهایی 🏆</button>`:''}
+  <div class="card" style="padding:16px;">${matchListHtml}</div>
+  ${done>0&&(S.format==='league'||((S.format==='groups'||S.format==='gknockout')&&S.groupStage==='group'))?`
+  <button class="btn btn-sec mt8" onclick="tmpResults()">📊 جدول فعلی</button>`:''}
+  </div>`;
+}
+function tmpResults(){const ph=S.phase;S.phase='results';render();}
+
+// ── MATCH ─────────────────────────────────────────────────────────
+function renderMatch(){
+  if(!MS){S.phase='schedule';render();return;}
+  const p1n=getName(MS.p1),p2n=getName(MS.p2);
+  const g1=MS.curSet.p1,g2=MS.curSet.p2;
+  const p1L=MS.setsWon.p1>MS.setsWon.p2||(MS.setsWon.p1===MS.setsWon.p2&&g1>g2);
+  const p2L=MS.setsWon.p2>MS.setsWon.p1||(MS.setsWon.p1===MS.setsWon.p2&&g2>g1);
+  const setN=MS.sets.length+1;
+  const isTB=g1===6&&g2===6;
+
+  // Set dots based on setsToWin
+  const siRow=(who)=>{
+    let d='';
+    for(let i=0;i<S.setsToWin;i++)d+=`<div class="si ${MS.setsWon[who]>i?'won':''}"></div>`;
+    return`<div class="si-row">${d}</div>`;
+  };
+
+  let shHtml='';
+  if(MS.sets.length){
+    shHtml='<div class="sh">';
+    MS.sets.forEach(s=>{shHtml+=`<div class="sh-b ${s.winner==='p1'?'pw':'lw'}">${s.p1}–${s.p2}</div>`;});
+    shHtml+='</div>';
+  }
+
+  let infoLbl='';
+  const setsDesc={1:'یک ست',2:'بهترین از ۳ ست',3:'بهترین از ۵ ست'}[S.setsToWin];
+  if(S.format==='knockout'||(S.format==='gknockout'&&S.groupStage==='knockout')){
+    const r=S.stageMatches.filter(m=>m.p2!==null).length;
+    if(r===1)infoLbl='⚡ فینال';else if(r<=2)infoLbl='نیمه‌نهایی';else infoLbl=`دور ${S.knockoutRound+1}`;
+  }else if(S.format==='groups'||S.format==='gknockout'){
+    const m=S.stageMatches.find(m=>m.id===MS.matchId);
+    infoLbl=m?.group!=null?`گروه ${S.groups[m.group]?.name||''}`:'حذفی';
+  }else infoLbl='لیگ';
+
+  sc().innerHTML=`<div class="screen">
+  <button class="back-btn" onclick="S.phase='schedule';render()">→ برنامه</button>
+  <div class="sb">
+    <div class="sb-info">ست ${setN} | ${infoLbl} | ${setsDesc}</div>
+    ${shHtml}
+    <div class="sb-row ${p1L&&!MS.winner?'lead':''}">
+      <div class="sb-name">${p1n}</div>
+      <div class="sb-hist">${siRow('p1')}</div>
+      <div class="sb-sets">${MS.setsWon.p1}</div>
+      <div class="sb-games">${g1}</div>
+    </div>
+    <div class="sb-row ${p2L&&!MS.winner?'lead':''}">
+      <div class="sb-name">${p2n}</div>
+      <div class="sb-hist">${siRow('p2')}</div>
+      <div class="sb-sets">${MS.setsWon.p2}</div>
+      <div class="sb-games">${g2}</div>
+    </div>
+    ${isTB?`<div style="text-align:center;font-size:12px;color:var(--orange);font-weight:800;margin-top:10px;">🎯 تای‌بریک!</div>`:''}
+  </div>
+  ${MS.winner?`
+  <div class="wb">
+    <div class="wb-icon">🏆</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">برنده بازی</div>
+    <div class="wb-name">${MS.winner==='p1'?p1n:p2n}</div>
+    <div class="wb-score">${MS.sets.map(s=>`${s.p1}–${s.p2}`).join('  •  ')}</div>
+  </div>
+  <button class="btn btn-acc" onclick="confirmMatch()">تایید و ادامه ←</button>`:`
+  <div class="gc-wrap">
+    <div class="gc-card">
+      <div class="gc-name">${p1n}</div>
+      <div class="gc-count">${g1}</div>
+      <div class="gc-btns">
+        <button class="gc-minus" onclick="removeGame('p1')" ${g1===0?'disabled':''}>−</button>
+        <button class="gc-plus" onclick="addGame('p1')" ${g1>=7?'disabled':''}>+</button>
+      </div>
+    </div>
+    <div class="gc-card">
+      <div class="gc-name">${p2n}</div>
+      <div class="gc-count">${g2}</div>
+      <div class="gc-btns">
+        <button class="gc-minus" onclick="removeGame('p2')" ${g2===0?'disabled':''}>−</button>
+        <button class="gc-plus" onclick="addGame('p2')" ${g2>=7?'disabled':''}>+</button>
+      </div>
+    </div>
+  </div>
+  <div class="hint">برای هر گیم برنده دکمه ＋ بزنید</div>
+  <div style="text-align:center;font-size:11px;color:var(--dim);">
+    ${MS.setsWon.p1} ست — ${p1n}  |  ${p2n} — ${MS.setsWon.p2} ست
+  </div>`}
+  </div>`;
+}
+
+// ── MATCH END ─────────────────────────────────────────────────────
+function renderMatchEnd(){
+  const m=S.completedMatches[S.completedMatches.length-1];
+  if(!m){render();return;}
+  const pending=S.stageMatches.filter(x=>x.status==='pending');
+  const allDone=pending.length===0;
+  const wn=getName(m.winner),ln=getName(m.loser);
+  const wS=m.sets.filter(s=>(s.winner==='p1'&&m.p1===m.winner)||(s.winner==='p2'&&m.p2===m.winner)).length;
+  const lS=m.sets.length-wS;
+  sc().innerHTML=`<div class="screen">
+  <div class="wb">
+    <div class="wb-icon">🎾</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">برنده این بازی</div>
+    <div class="wb-name">${wn}</div>
+    <div class="wb-score">${wS} – ${lS}  (${m.sets.map(s=>`${s.p1}–${s.p2}`).join(' • ')})</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;">
+      <div style="font-size:15px;font-weight:700;">${wn}</div>
+      <div style="font-size:12px;color:var(--green);font-weight:700;">✓ برنده</div>
+    </div>
+    <div class="divl"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;opacity:.6;">
+      <div style="font-size:15px;font-weight:700;">${ln}</div>
+      <div style="font-size:12px;color:var(--red);font-weight:700;">✗ بازنده</div>
+    </div>
+  </div>
+  ${allDone?`
+  <button class="btn btn-acc" onclick="onStageComplete()">نتایج نهایی 🏆</button>`:`
+  <button class="btn btn-acc" onclick="S.phase='schedule';render()">→ بازگشت به برنامه</button>
+  <button class="btn btn-sec mt8" onclick="nextOrDone()">بازی بعدی ▶</button>`}
+  </div>`;
+}
+
+// ── GROUP RESULTS ─────────────────────────────────────────────────
+function renderGroupResults(){
+  let h=`<div class="screen">
+  <div class="sec-ttl">نتایج مرحله گروهی</div>
+  <div class="sec-sub">صعودکنندگان برای حذفی مشخص شدند</div>`;
+  S.groups.forEach((g,gi)=>{
+    const sorted=grpSorted(gi);const tbl=S.groupTables[gi];
+    h+=`<div class="card"><div class="g-hd">گروه ${g.name}</div>
+    <table class="st-tbl"><tr><th>بازیکن</th><th>برد</th><th>باخت</th><th>ست</th><th>امتیاز</th></tr>
+    ${sorted.map((id,r)=>`<tr class="${r===0?'r1':r===1?'r2':r===2?'r3':''}">
+      <td>${r<2?'✓ ':''}${getName(id)}</td>
+      <td>${tbl[id].w}</td><td>${tbl[id].l}</td>
+      <td>${tbl[id].sw}–${tbl[id].sl}</td>
+      <td class="pts">${tbl[id].pts}</td>
+    </tr>`).join('')}</table></div>`;
+  });
+  const q=getGrpQualifiers(2);
+  h+=`<div class="card" style="border-color:var(--acc);">
+    <div class="card-hd" style="color:var(--acc);">صعودکنندگان به حذفی 🚀</div>
+    ${q.map((id,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;${i<q.length-1?'border-bottom:1px solid var(--border);':''}">
+      <div style="font-size:20px;">${['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣'][i]||'•'}</div>
+      <div style="font-weight:700;">${getName(id)}</div>
+    </div>`).join('')}
+  </div>
+  <button class="btn btn-acc" onclick="startKOStage()">شروع مرحله حذفی ⚡</button>
+  </div>`;
+  sc().innerHTML=h;
+}
+
+// ── RESULTS ───────────────────────────────────────────────────────
+function renderResults(){
+  let h=`<div class="screen">`;
+  if(S.format==='league'){
+    const sorted=leagueSorted();
+    h+=`<div style="text-align:center;margin-bottom:22px;">
+      <div style="font-size:52px;margin-bottom:10px;">🏆</div>
+      <div style="font-size:24px;font-weight:900;color:var(--acc);">${getName(sorted[0]?.id)}</div>
+      <div style="font-size:13px;color:var(--muted);">صدر جدول لیگ</div>
+    </div>
+    <div class="card"><div class="card-hd">جدول رده‌بندی</div>
+    <table class="st-tbl">
+      <tr><th>بازیکن</th><th>برد</th><th>باخت</th><th>ست</th><th>امتیاز</th></tr>
+      ${sorted.map((p,i)=>`<tr class="${i===0?'r1':i===1?'r2':i===2?'r3':''}">
+        <td>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${p.displayName}</td>
+        <td>${S.leagueTable[p.id]?.w||0}</td>
+        <td>${S.leagueTable[p.id]?.l||0}</td>
+        <td>${S.leagueTable[p.id]?.sw||0}–${S.leagueTable[p.id]?.sl||0}</td>
+        <td class="pts">${S.leagueTable[p.id]?.pts||0}</td>
+      </tr>`).join('')}
+    </table></div>`;
+  }else if(S.format==='groups'){
+    S.groups.forEach((g,gi)=>{
+      const sorted=grpSorted(gi);const tbl=S.groupTables[gi];
+      h+=`<div class="card"><div class="g-hd">گروه ${g.name}</div>
+      <table class="st-tbl"><tr><th>بازیکن</th><th>برد</th><th>باخت</th><th>ست</th><th>امتیاز</th></tr>
+      ${sorted.map((id,r)=>`<tr class="${r===0?'r1':r===1?'r2':r===2?'r3':''}">
+        <td>${['🥇','🥈','🥉'][r]||(r+1)+'.'} ${getName(id)}</td>
+        <td>${tbl[id].w}</td><td>${tbl[id].l}</td>
+        <td>${tbl[id].sw}–${tbl[id].sl}</td>
+        <td class="pts">${tbl[id].pts}</td>
+      </tr>`).join('')}</table></div>`;
+    });
+  }
+  const allPending=S.stageMatches.filter(m=>m.status==='pending').length;
+  if(allPending>0){
+    h+=`<div style="text-align:center;font-size:13px;color:var(--orange);margin-bottom:14px;padding:10px;background:rgba(245,158,11,.08);border-radius:10px;">
+      ⚠️ ${allPending} بازی هنوز انجام نشده
+    </div>
+    <button class="btn btn-acc" onclick="S.phase='schedule';render()">→ ادامه مسابقات</button>`;
+  }else{
+    h+=`<button class="btn btn-sec mt8" onclick="restartApp()">🔄 مسابقات جدید</button>`;
+  }
+  h+=`</div>`;sc().innerHTML=h;
+}
+
+// ── CHAMPION ──────────────────────────────────────────────────────
+function renderChampion(){
+  let bracketHtml='';
+  if(S.knockoutHistory.length){
+    const total=S.knockoutHistory.length;
+    const rname=(i)=>{
+      if(i===total-1)return'فینال 🏆';
+      if(i===total-2)return'نیمه‌نهایی';
+      if(i===total-3)return'ربع‌نهایی';
+      return`دور ${i+1}`;
+    };
+    bracketHtml='<div class="card"><div class="card-hd">براکت مسابقات</div>';
+    S.knockoutHistory.forEach((rnd,ri)=>{
+      const real=rnd.filter(m=>m.p2!==null);if(!real.length)return;
+      bracketHtml+=`<div class="br-rnd"><div class="br-ttl">${rname(ri)}</div>`;
+      real.forEach(m=>{
+        const p1w=m.winner===m.p1;
+        bracketHtml+=`<div class="br-m">
+          <div class="br-p ${p1w?'win':''}"><span>${getName(m.p1)}</span><span class="br-sc">${m.sets.filter(s=>s.winner==='p1').length}</span></div>
+          <div class="br-p ${!p1w&&m.p2?'win':''}"><span>${m.p2?getName(m.p2):'بای'}</span><span class="br-sc">${m.sets.filter(s=>s.winner==='p2').length}</span></div>
+        </div>`;
+      });
+      bracketHtml+='</div>';
+    });
+    bracketHtml+='</div>';
+  }
+  sc().innerHTML=`<div class="screen" style="text-align:center;">
+  <div style="padding:36px 0 24px;">
+    <div style="font-size:80px;margin-bottom:16px;" class="big-pop">🏆</div>
+    <div style="font-size:13px;color:var(--muted);letter-spacing:3px;margin-bottom:8px;font-weight:700;">قهرمان مسابقات</div>
+    <div style="font-size:36px;font-weight:900;color:var(--acc);margin-bottom:6px;">${getName(S.champion)}</div>
+    <div style="font-size:13px;color:var(--muted);">🎉 تبریک به قهرمان!</div>
+  </div>
+  ${bracketHtml}
+  <button class="btn btn-sec mt8" onclick="restartApp()">🔄 مسابقات جدید</button>
+  </div>`;
+}
+
+// ── RESTART ───────────────────────────────────────────────────────
+function restartApp(){
+  Object.assign(S,{
+    phase:'welcome',matchType:null,playerCount:4,participants:[],format:null,numGroups:2,
+    setsToWin:1,homeAway:false,completedMatches:[],stageMatches:[],knockoutHistory:[],
+    knockoutRound:0,groups:[],groupStage:'group',leagueTable:{},groupTables:[],champion:null,
+  });
+  MS=null;render();
+}
+
+render();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
